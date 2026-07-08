@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="ca" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eco-Urbanisme Sim 2030 (ODS 11)</title>
+    <!-- Tailwind CSS per a un disseny modern i adaptable -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome per a icones maques -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Three.js per a vista axonomètrica 3D -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .custom-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #2563eb;
+            cursor: pointer;
+            transition: background .15s ease-in-out;
+        }
+        .custom-slider::-webkit-slider-thumb:hover {
+            background: #1d4ed8;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen text-slate-800">
+
+    <!-- Capçalera del simulador -->
+    <header class="bg-gradient-to-r from-emerald-600 via-teal-600 to-blue-700 text-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="bg-amber-500 text-slate-900 font-extrabold text-xs px-2.5 py-1 rounded-full uppercase tracking-wider">ODS 11</span>
+                        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Eco-Urbanisme Sim 2030</h1>
+                    </div>
+                    <p class="mt-1 text-teal-100 text-sm sm:text-base">Eina interactiva per auditar el comportament tèrmic, energètic i social de l'ecosistema urbà.</p>
+                </div>
+                <div class="bg-white/10 backdrop-blur-md rounded-xl p-3 border border-white/20 text-xs sm:text-sm self-start md:self-auto">
+                    <i class="fa-solid fa-graduation-cap text-amber-400 mr-1.5"></i>
+                    <strong>Rol de l'alumne:</strong> Auditor de Sostenibilitat Urbana
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contingut principal -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-6 sm:px-6 lg:px-8">
+        
+        <!-- Presets ràpids per a una exploració intuïtiva -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 mb-6">
+            <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Model de comparació ràpida:</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <button onclick="aplicarPreset('dispers')" class="flex items-center justify-center gap-2 py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs sm:text-sm rounded-lg transition-all border border-slate-200">
+                    <i class="fa-solid fa-house text-orange-500"></i> Suburbi Dispers
+                </button>
+                <button onclick="aplicarPreset('compact')" class="flex items-center justify-center gap-2 py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs sm:text-sm rounded-lg transition-all border border-slate-200">
+                    <i class="fa-solid fa-building text-blue-500"></i> Eixample Compacte
+                </button>
+                <button onclick="aplicarPreset('superilla')" class="flex items-center justify-center gap-2 py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs sm:text-sm rounded-lg transition-all border border-slate-200">
+                    <i class="fa-solid fa-tree text-emerald-500"></i> Súper-illa Verda
+                </button>
+                <button onclick="aplicarPreset('industrial')" class="flex items-center justify-center gap-2 py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs sm:text-sm rounded-lg transition-all border border-slate-200">
+                    <i class="fa-solid fa-industry text-slate-500"></i> Polígon Desequilibrat
+                </button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+            <!-- COLUMNA 1: CONTROLS (SLIDERS) -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
+                        <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-sliders text-blue-600"></i> Paràmetres del Disseny
+                        </h2>
+                        <span class="text-xs bg-blue-50 text-blue-700 px-2 py-1 rounded font-medium">Variables</span>
+                    </div>
+
+                    <!-- Slider 1: Densitat -->
+                    <div class="mb-6">
+                        <div class="flex justify-between items-center mb-2">
+                            <label for="slider-densitat" class="text-sm font-semibold text-slate-700 flex items-center gap-1.5">
+                                <i class="fa-solid fa-building text-slate-500 w-4"></i> Densitat d'Edificació
+                            </label>
+                            <span class="text-xs text-blue-600 font-bold bg-blue-50 px-2 py-0.5 rounded-full" id="val-densitat-badge">40%</span>
+                        </div>
+                        <input type="range" id="slider-densitat" min="10" max="90" value="40" 
+                            class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer custom-slider focus:outline-none focus:ring-2 focus:ring-blue-400">
+                        <span class="text-xs text-slate-400 mt-1 block leading-relaxed" id="desc-densitat">Model compacte de transició.</span>
+                    </div>
+
+                    <!-- Slider 2: Zones Verdes -->
+                    <div class="mb-6">
+                        <div class="flex justify-between items-center mb-2">
+                            <label for="slider-verds" class="text-sm font-semibold text-slate-700 flex items-center gap-1.5">
+                                <i class="fa-solid fa-seedling text-emerald-500 w-4"></i> Índex de Verd Urbà
+                            </label>
+                            <span class="text-xs text-emerald-600 font-bold bg-emerald-50 px-2 py-0.5 rounded-full" id="val-verds-badge">20%</span>
+                        </div>
+                        <input type="range" id="slider-verds" min="5" max="50" value="20" 
+                            class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer custom-slider focus:outline-none focus:ring-2 focus:ring-emerald-400">
+                        <span class="text-xs text-slate-400 mt-1 block leading-relaxed" id="desc-verds">Parcs urbans i arbrat bàsic de carrers.</span>
+                    </div>
+
+                    <!-- Slider 3: Mobilitat -->
+                    <div class="mb-6">
+                        <div class="flex justify-between items-center mb-2">
+                            <label for="slider-mobilitat" class="text-sm font-semibold text-slate-700 flex items-center gap-1.5">
+                                <i class="fa-solid fa-bicycle text-teal-500 w-4"></i> Mobilitat Activa i Públic
+                            </label>
+                            <span class="text-xs text-teal-600 font-bold bg-teal-50 px-2 py-0.5 rounded-full" id="val-mobilitat-badge">30%</span>
+                        </div>
+                        <input type="range" id="slider-mobilitat" min="10" max="90" value="30" 
+                            class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer custom-slider focus:outline-none focus:ring-2 focus:ring-teal-400">
+                        <span class="text-xs text-slate-400 mt-1 block leading-relaxed" id="desc-mobilitat">Ús moderat de transport privat.</span>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 rounded-xl p-4 border border-slate-100 text-xs text-slate-500 leading-relaxed mt-4">
+                    <p><i class="fa-solid fa-circle-info text-blue-500 mr-1"></i> <strong>Criteri de disseny:</strong> Els paràmetres interactuen de forma sistèmica. Canviar l'índex de verd pot amortir o augmentar l'efecte de la densitat!</p>
+                </div>
+            </div>
+
+            <!-- COLUMNA 2: MAPA VISUAL DEL BARRI -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 flex flex-col items-center">
+                <div class="w-full flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
+                    <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-cube text-emerald-600"></i> Vista Axonomètrica
+                    </h2>
+                    <span class="text-xs bg-emerald-50 text-emerald-700 px-2 py-1 rounded font-medium">Model 3D</span>
+                </div>
+
+                <!-- El mapa axonomètric -->
+                <div class="w-full max-w-[300px] sm:max-w-[350px] aspect-square rounded-xl bg-slate-50 border-2 border-slate-200 overflow-hidden relative shadow-inner" id="canvas-container">
+                    <!-- Es genera per Three.js dinàmicament -->
+                </div>
+
+                <!-- Llegenda del mapa -->
+                <div class="w-full mt-6 grid grid-cols-3 gap-2 text-center text-xs">
+                    <div class="bg-emerald-50 p-2 rounded-lg border border-emerald-100">
+                        <div class="w-3 h-3 bg-emerald-500 rounded-full mx-auto mb-1"></div>
+                        <span class="font-medium text-slate-700">Àrea Verda / CO₂ Sink</span>
+                    </div>
+                    <div class="bg-blue-50 p-2 rounded-lg border border-blue-100">
+                        <div class="w-3 h-3 bg-slate-600 rounded-full mx-auto mb-1" id="llegenda-edifici-color"></div>
+                        <span class="font-medium text-slate-700">Superfície d'Edificis</span>
+                    </div>
+                    <div class="bg-slate-50 p-2 rounded-lg border border-slate-200">
+                        <div class="w-3 h-3 bg-slate-300 rounded-full mx-auto mb-1"></div>
+                        <span class="font-medium text-slate-700">Carrers / Asfalt</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COLUMNA 3: DIAGNÒSTIC I GRÀFICS REACTIUS -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
+                        <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-chart-line text-amber-500"></i> Auditoria Ecosistèmica
+                        </h2>
+                        <span class="text-xs bg-amber-50 text-amber-700 px-2 py-1 rounded font-medium">Auditoria</span>
+                    </div>
+
+                    <!-- Indicador 1: Energia -->
+                    <div class="mb-5">
+                        <div class="flex justify-between text-xs sm:text-sm font-semibold mb-1.5">
+                            <span class="text-slate-600 flex items-center gap-1"><i class="fa-solid fa-bolt text-amber-500"></i> Demanda Energètica</span>
+                            <span class="text-slate-900 font-bold" id="txt-energia">0 kWh/m²·any</span>
+                        </div>
+                        <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="h-full transition-all duration-300 rounded-full" id="bar-energia" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Indicador 2: CO2 -->
+                    <div class="mb-5">
+                        <div class="flex justify-between text-xs sm:text-sm font-semibold mb-1.5">
+                            <span class="text-slate-600 flex items-center gap-1"><i class="fa-solid fa-cloud text-slate-500"></i> Petjada de Carboni</span>
+                            <span class="text-slate-900 font-bold" id="txt-co2">0 t CO₂/hab</span>
+                        </div>
+                        <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="h-full transition-all duration-300 rounded-full" id="bar-co2" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Indicador 3: Salut -->
+                    <div class="mb-6">
+                        <div class="flex justify-between text-xs sm:text-sm font-semibold mb-1.5">
+                            <span class="text-slate-600 flex items-center gap-1"><i class="fa-solid fa-heart text-rose-500"></i> Salut i Benestar</span>
+                            <span class="text-slate-900 font-bold" id="txt-salut">0/100 Pts</span>
+                        </div>
+                        <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="h-full transition-all duration-300 rounded-full" id="bar-salut" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Caixa de comentari d'impacte amb estil de targeta -->
+                <div class="rounded-xl p-4 transition-colors duration-300 border" id="feedback-card">
+                    <div class="flex items-start gap-3">
+                        <div class="text-xl mt-0.5" id="feedback-icon-box">
+                            <i class="fa-solid fa-circle-exclamation text-blue-500"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-slate-800 text-sm mb-1" id="feedback-title">Anàlisi del teixit urbà</h4>
+                            <p class="text-xs text-slate-600 leading-relaxed" id="feedback-text">Modifica els valors per començar.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer descriptiu -->
+    <footer class="bg-slate-900 text-slate-400 text-xs py-4 border-t border-slate-800 mt-8">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            Creat per a projectes educatius d'arquitectura sostenible i urbanisme • ODS 11 Ciutats i Comunitats Sostenibles
+        </div>
+    </footer>
+
+    <script>
+        // Elements del DOM
+        const sDensitat = document.getElementById('slider-densitat');
+        const sVerds = document.getElementById('slider-verds');
+        const sMobilitat = document.getElementById('slider-mobilitat');
+
+        const badgeDensitat = document.getElementById('val-densitat-badge');
+        const badgeVerds = document.getElementById('val-verds-badge');
+        const badgeMobilitat = document.getElementById('val-mobilitat-badge');
+
+        const descDensitat = document.getElementById('desc-densitat');
+        const descVerds = document.getElementById('desc-verds');
+        const descMobilitat = document.getElementById('desc-mobilitat');
+
+        const barEnergia = document.getElementById('bar-energia');
+        const barCo2 = document.getElementById('bar-co2');
+        const barSalut = document.getElementById('bar-salut');
+
+        const txtEnergia = document.getElementById('txt-energia');
+        const txtCo2 = document.getElementById('txt-co2');
+        const txtSalut = document.getElementById('txt-salut');
+
+        const canvasContainer = document.getElementById('canvas-container');
+        const feedbackCard = document.getElementById('feedback-card');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackText = document.getElementById('feedback-text');
+        const feedbackIconBox = document.getElementById('feedback-icon-box');
+        const llegendaEdificiColor = document.getElementById('llegenda-edifici-color');
+
+        // Variables globals per a Three.js
+        let scene, camera, renderer, cityGroup;
+
+        function init3D() {
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color('#f8fafc'); // Fons igual que la targeta
+
+            const aspect = canvasContainer.clientWidth / canvasContainer.clientHeight;
+            const d = 4.2; // Zoom de la càmera isomètrica
+            
+            // Càmera ortogràfica (No hi ha perspectiva, línies paral·leles = axonomètrica real)
+            camera = new THREE.OrthographicCamera(-d * aspect, d * aspect, d, -d, 1, 100);
+            camera.position.set(10, 10, 10);
+            camera.lookAt(0, 0, 0);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(canvasContainer.clientWidth, canvasContainer.clientHeight);
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            canvasContainer.appendChild(renderer.domElement);
+
+            // Llums
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+            scene.add(ambientLight);
+
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            dirLight.position.set(10, 15, 5);
+            dirLight.castShadow = true;
+            dirLight.shadow.mapSize.width = 1024;
+            dirLight.shadow.mapSize.height = 1024;
+            dirLight.shadow.camera.left = -6;
+            dirLight.shadow.camera.right = 6;
+            dirLight.shadow.camera.top = 6;
+            dirLight.shadow.camera.bottom = -6;
+            scene.add(dirLight);
+
+            // Terra base
+            const planeGeo = new THREE.PlaneGeometry(12, 12);
+            const planeMat = new THREE.MeshLambertMaterial({color: '#e2e8f0'});
+            const plane = new THREE.Mesh(planeGeo, planeMat);
+            plane.rotation.x = -Math.PI / 2;
+            plane.position.y = -0.05;
+            plane.receiveShadow = true;
+            scene.add(plane);
+
+            cityGroup = new THREE.Group();
+            scene.add(cityGroup);
+
+            // Gestió de redimensionat responsive
+            window.addEventListener('resize', () => {
+                if(!canvasContainer || canvasContainer.clientWidth === 0) return;
+                const aspect = canvasContainer.clientWidth / canvasContainer.clientHeight;
+                camera.left = -d * aspect;
+                camera.right = d * aspect;
+                camera.top = d;
+                camera.bottom = -d;
+                camera.updateProjectionMatrix();
+                renderer.setSize(canvasContainer.clientWidth, canvasContainer.clientHeight);
+                renderer.render(scene, camera);
+            });
+        }
+
+        function buildCity3D(densitat, verds) {
+            // Netejar la ciutat
+            while(cityGroup.children.length > 0){ 
+                const child = cityGroup.children[0];
+                if(child.geometry) child.geometry.dispose();
+                if(child.material) child.material.dispose();
+                cityGroup.remove(child); 
+            }
+
+            const totalCells = 25;
+            let numVerds = Math.round((verds / 100) * totalCells);
+            let numEdificis = Math.round((densitat / 100) * totalCells);
+            
+            if (numVerds + numEdificis > totalCells) numEdificis = totalCells - numVerds; 
+            let numCarrers = totalCells - numVerds - numEdificis;
+
+            // Barreja de parcel·les
+            let gridMap = [];
+            for(let i=0; i<numVerds; i++) gridMap.push('verd');
+            for(let i=0; i<numEdificis; i++) gridMap.push('edifici');
+            for(let i=0; i<numCarrers; i++) gridMap.push('carrer');
+            // Aleatori per a la distribució
+            gridMap.sort(() => Math.random() - 0.5); 
+
+            // Materials
+            const matVerd = new THREE.MeshLambertMaterial({color: '#10b981'});
+            const matCarrer = new THREE.MeshLambertMaterial({color: '#cbd5e1'});
+            const matEdificiBaix = new THREE.MeshLambertMaterial({color: '#60a5fa'}); 
+            const matEdificiMig = new THREE.MeshLambertMaterial({color: '#2563eb'}); 
+            const matEdificiAlt = new THREE.MeshLambertMaterial({color: '#334155'}); 
+            const matArbre = new THREE.MeshLambertMaterial({color: '#059669'});
+
+            const cellSize = 0.85;
+            const step = 1.0; // Espaiat total per cel·la (0.85 + 0.15 de marge)
+            
+            let index = 0;
+            for (let x = -2; x <= 2; x++) {
+                for (let z = -2; z <= 2; z++) {
+                    if (index >= totalCells) break;
+                    let type = gridMap[index];
+                    let h = 0.1;
+                    let mat = matCarrer;
+
+                    if (type === 'verd') {
+                        mat = matVerd; h = 0.1;
+                    } else if (type === 'carrer') {
+                        mat = matCarrer; h = 0.02;
+                    } else if (type === 'edifici') {
+                        if (densitat < 35) { 
+                            h = 0.3 + Math.random() * 0.3; // Cases aïllades
+                            mat = matEdificiBaix; 
+                        } 
+                        else if (densitat > 65) { 
+                            h = 1.8 + Math.random() * 1.5; // Torres altes / Illa de calor
+                            mat = matEdificiAlt; 
+                            llegendaEdificiColor.className = "w-3 h-3 bg-slate-700 rounded-full mx-auto mb-1"; 
+                        } 
+                        else { 
+                            h = 0.8 + Math.random() * 0.5; // Eixample
+                            mat = matEdificiMig; 
+                            llegendaEdificiColor.className = "w-3 h-3 bg-blue-600 rounded-full mx-auto mb-1"; 
+                        }
+                    }
+
+                    // Cub base
+                    const geo = new THREE.BoxGeometry(cellSize, h, cellSize);
+                    const mesh = new THREE.Mesh(geo, mat);
+                    mesh.position.set(x * step, h/2, z * step);
+                    mesh.castShadow = true;
+                    mesh.receiveShadow = true;
+                    cityGroup.add(mesh);
+
+                    // Arbres
+                    if (type === 'verd') {
+                        const numArbres = 1 + Math.floor(Math.random() * 3);
+                        for(let t=0; t<numArbres; t++){
+                            const tGeo = new THREE.ConeGeometry(0.15, 0.5, 4);
+                            const tMesh = new THREE.Mesh(tGeo, matArbre);
+                            const ox = (Math.random() - 0.5) * (cellSize/1.5);
+                            const oz = (Math.random() - 0.5) * (cellSize/1.5);
+                            tMesh.position.set(x * step + ox, h + 0.25, z * step + oz);
+                            tMesh.castShadow = true;
+                            cityGroup.add(tMesh);
+                        }
+                    }
+                    index++;
+                }
+            }
+            renderer.render(scene, camera);
+        }
+
+        // Estructures de dades per definicions de text descriptiu
+        function actualitzarTextosAuxiliars(densitat, verds, mobilitat) {
+            // Text densitat
+            if (densitat < 30) {
+                descDensitat.innerText = "Ciutat dispersa. Unifamiliars amb molt d'espai públic asfaltat (Incentiva dependència del vehicle).";
+            } else if (densitat >= 30 && densitat <= 65) {
+                descDensitat.innerText = "Eixample / Compacitat equilibrada. Edificació compacta moderada amb bon aïllament d'agrupació.";
+            } else {
+                descDensitat.innerText = "Altament compacte. Grans blocs residencials. Alt aprofitament tèrmic però perill d'illa de calor.";
+            }
+
+            // Text verds
+            if (verds < 15) {
+                descVerds.innerText = "Verd crític. Pràcticament sense vegetació, efecte d'asfàltia sever.";
+            } else if (verds >= 15 && verds <= 35) {
+                descVerds.innerText = "Ràtio sostenible de verd urbà recomanat per l'OMS.";
+            } else {
+                descVerds.innerText = "Súper-pulmó verd urbà. Gran biodiversitat i confort tèrmic a nivell de carrer.";
+            }
+
+            // Text mobilitat
+            if (mobilitat < 35) {
+                descMobilitat.innerText = "Ciutat per als cotxes. Mobilitat totalment orientada al combustible fòssil.";
+            } else if (mobilitat >= 35 && mobilitat <= 65) {
+                descMobilitat.innerText = "Equilibri multimodal. Carrils bici integrals i transport urbà combinat.";
+            } else {
+                descMobilitat.innerText = "Super-Illa de vianants. Zero cotxes privats. Prioritat absoluta a peu i en bici.";
+            }
+        }
+
+        // Funció de càlculs i simulació de l'ecosistema urbà
+        function simular() {
+            const densitat = parseInt(sDensitat.value);
+            const verds = parseInt(sVerds.value);
+            const mobilitat = parseInt(sMobilitat.value);
+
+            // Actualitzem els indicadors/badges
+            badgeDensitat.innerText = `${densitat}%`;
+            badgeVerds.innerText = `${verds}%`;
+            badgeMobilitat.innerText = `${mobilitat}%`;
+
+            actualitzarTextosAuxiliars(densitat, verds, mobilitat);
+
+            // Cridem al motor 3D per actualitzar la vista axonomètrica
+            if(scene) {
+                buildCity3D(densitat, verds);
+            }
+
+            // CALCULAR CÀRREGUES / INDICADORS (Basat en principis bioclimàtics reals simplificats)
+            
+            // 1. DEMANDA ENERGÈTICA (kWh/m²·any)
+            // La demanda d'energia disminueix amb l'agrupació tèrmica (densitat moderada),
+            // però es dispara de nou si s'arriba a un nivell crític de "densitat extrema" per l'illa de calor urbana que obliga a fer servir refrigeració.
+            // A més, les zones verdes redueixen l'efecte de l'illa de calor.
+            let pèrduesPerFaçanaDispersa = Math.max(0, (65 - densitat) * 1.6);
+            let incrementPerIllaCalor = densitat > 60 ? (densitat - 60) * 2.2 : 0;
+            let mitigacioPerVerd = verds * 0.5;
+            
+            let energiaFinal = Math.max(15, Math.min(100, Math.round(50 + pèrduesPerFaçanaDispersa + incrementPerIllaCalor - mitigacioPerVerd)));
+
+            // 2. PETJADA DE CARBONI (t CO₂ per habitant)
+            // Depèn principalment de la mobilitat (vehicles privats) i de la demanda de generació tèrmica (calderes dels edificis).
+            let emissionsTransport = Math.max(5, (100 - mobilitat) * 0.95);
+            let emissionsEnergia = energiaFinal * 0.25;
+            
+            let co2Final = Math.max(5, Math.min(100, Math.round(emissionsTransport + emissionsEnergia)));
+
+            // 3. SALUT I BENESTAR (Puntuació sobre 100)
+            // Millora amb el percentatge de zones verdes (OMS recomana aire fresc, reducció d'estrès) i la mobilitat activa (caminar millora la salut cardíaca).
+            // Penalitza la densitat opressiva sense ombra de vegetació i l'alta presència de cotxes fòssils.
+            let beneficiVerd = verds * 1.5;
+            let beneficiMobilitat = mobilitat * 0.6;
+            let penalitzacioHàbitat = densitat > 70 ? (densitat - 70) * 0.8 : 0;
+            
+            let salutFinal = Math.max(5, Math.min(100, Math.round(15 + beneficiVerd + beneficiMobilitat - penalitzacioHàbitat)));
+
+            // ACTUALITZAR VISUALITZADORS TÈCNICS (Colors de seguretat verds, taronja, vermell)
+            // Energia
+            barEnergia.style.width = `${energiaFinal}%`;
+            txtEnergia.innerText = `${Math.round(energiaFinal * 2.2)} kWh/m²·any`;
+            actualitzarColorBarra(barEnergia, energiaFinal, 'energia');
+
+            // CO2
+            barCo2.style.width = `${co2Final}%`;
+            txtCo2.innerText = `${(co2Final * 0.12).toFixed(1)} t CO₂/hab`;
+            actualitzarColorBarra(barCo2, co2Final, 'co2');
+
+            // Salut
+            barSalut.style.width = `${salutFinal}%`;
+            txtSalut.innerText = `${salutFinal} / 100 Pts`;
+            actualitzarColorBarra(barSalut, salutFinal, 'salut');
+
+            // RETORN DE DIAGNÒSTIC (FEEDBACK D'AUDITORIA)
+            if (densitat < 30) {
+                feedbackCard.className = "rounded-xl p-4 transition-colors duration-300 border border-orange-200 bg-orange-50/70";
+                feedbackIconBox.innerHTML = '<i class="fa-solid fa-house text-orange-500 text-xl"></i>';
+                feedbackTitle.innerText = "Diagnòstic: Suburbi Dispers";
+                feedbackTitle.className = "font-bold text-orange-800 text-sm mb-1";
+                feedbackText.innerText = "El model d'unifamiliars augmenta les pèrdues de calor de la envolupant (massa façana exposada). La dispersió força una dependència severa del cotxe. El consum global és extremadament ineficient.";
+            } else if (densitat > 70 && verds < 15) {
+                feedbackCard.className = "rounded-xl p-4 transition-colors duration-300 border border-red-200 bg-red-50/70";
+                feedbackIconBox.innerHTML = '<i class="fa-solid fa-temperature-arrow-up text-red-500 text-xl"></i>';
+                feedbackTitle.innerText = "Diagnòstic: Col·lapse Térmic";
+                feedbackTitle.className = "font-bold text-red-800 text-sm mb-1";
+                feedbackText.innerText = "La hiper-compacitat sense zones verdes genera un efecte d'illa de calor sufocant. Els equips de refrigeració consumeixen moltíssim a l'estiu i la qualitat ambiental provoca estrès respiratori.";
+            } else if (salutFinal >= 75 && energiaFinal <= 45) {
+                feedbackCard.className = "rounded-xl p-4 transition-colors duration-300 border border-emerald-200 bg-emerald-50/70";
+                feedbackIconBox.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-500 text-xl"></i>';
+                feedbackTitle.innerText = "Diagnòstic: Ciutat Sostenible (A)";
+                feedbackTitle.className = "font-bold text-emerald-800 text-sm mb-1";
+                feedbackText.innerText = "Has aconseguit l'equilibri de l'ODS 11! La compacitat mitjana redueix la demanda de clima, l'alta presència de verd esmorteix el soroll i calor, i la mobilitat neta assegura un benestar excel·lent.";
+            } else {
+                feedbackCard.className = "rounded-xl p-4 transition-colors duration-300 border border-blue-200 bg-blue-50/70";
+                feedbackIconBox.innerHTML = '<i class="fa-solid fa-circle-info text-blue-500 text-xl"></i>';
+                feedbackTitle.innerText = "Diagnòstic: Equilibri en Procés";
+                feedbackTitle.className = "font-bold text-blue-800 text-sm mb-1";
+                feedbackText.innerText = "Model funcional, pero encara hi ha millores per fer. Prova d'augmentar el percentatge de zones verdes per sota dels edificis o de tancar espais al transport privat fòssil per reduir emissions.";
+            }
+        }
+
+        // Color de les barres (Invers per a salut)
+        function actualitzarColorBarra(element, valor, tipus) {
+            element.className = "h-full transition-all duration-300 rounded-full ";
+            if (tipus === 'salut') {
+                if (valor > 70) element.classList.add('bg-emerald-500');
+                else if (valor > 45) element.classList.add('bg-amber-500');
+                else element.classList.add('bg-rose-500');
+            } else { // energia o co2 (menys és millor)
+                if (valor < 40) element.classList.add('bg-emerald-500');
+                else if (valor < 65) element.classList.add('bg-amber-500');
+                else element.classList.add('bg-rose-500');
+            }
+        }
+
+        // Funció per carregar escenaris (Presets)
+        function aplicarPreset(tipus) {
+            if (tipus === 'dispers') {
+                sDensitat.value = 15;
+                sVerds.value = 12;
+                sMobilitat.value = 15;
+            } else if (tipus === 'compact') {
+                sDensitat.value = 55;
+                sVerds.value = 15;
+                sMobilitat.value = 40;
+            } else if (tipus === 'superilla') {
+                sDensitat.value = 45;
+                sVerds.value = 35;
+                sMobilitat.value = 85;
+            } else if (tipus === 'industrial') {
+                sDensitat.value = 80;
+                sVerds.value = 5;
+                sMobilitat.value = 20;
+            }
+            simular();
+        }
+
+        // Listeners per reaccionar en temps real
+        sDensitat.addEventListener('input', simular);
+        sVerds.addEventListener('input', simular);
+        sMobilitat.addEventListener('input', simular);
+
+        // Inicialització al carregar
+        window.onload = function() {
+            init3D();
+            simular();
+            
+            // Forcem un render extra passats 100ms per si la mida del canvas triga en assentar-se pel CSS
+            setTimeout(() => {
+                window.dispatchEvent(new Event('resize'));
+                simular();
+            }, 100);
+        };
+    </script>
+</body>
+</html>
